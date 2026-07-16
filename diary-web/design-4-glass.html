@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>梦境日记 · Dreamfield</title>
+<meta name="description" content="Dreamfield — a dreamy glassmorphism diary. Floating glass cards on an animated gradient mesh." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+/* ============================================================
+   Dreamfield — Glassmorphism Diary (Design #4)
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --violet: #A78BFA;
+  --pink:   #F9A8D4;
+  --sky:    #60A5FA;
+  --mint:   #6EE7B7;
+
+  --glass-bg:       rgba(255, 255, 255, 0.16);
+  --glass-bg-strong: rgba(255, 255, 255, 0.28);
+  --glass-border:   rgba(255, 255, 255, 0.42);
+  --glass-border-soft: rgba(255, 255, 255, 0.28);
+  --glass-hi:       rgba(255, 255, 255, 0.55);
+
+  --ink:        #1d1438;
+  --ink-soft:   rgba(29, 20, 56, 0.66);
+  --ink-faint:  rgba(29, 20, 56, 0.42);
+
+  --shadow-soft:
+    0 10px 30px rgba(53, 33, 120, 0.18),
+    0 2px 8px  rgba(53, 33, 120, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-lift:
+    0 28px 60px rgba(40, 20, 90, 0.30),
+    0 10px 24px rgba(40, 20, 90, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+  --radius: 26px;
+  --radius-sm: 16px;
+  --radius-pill: 999px;
+
+  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: #1b1140;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  position: relative;
+  min-height: 100dvh;
+}
+
+/* ---------------- Background layers ---------------- */
+
+.bg-base {
+  position: fixed;
+  inset: -10vmax;
+  z-index: -3;
+  background:
+    radial-gradient(60% 50% at 18% 22%, rgba(167,139,250,0.95), transparent 60%),
+    radial-gradient(55% 45% at 82% 18%, rgba(249,168,212,0.85), transparent 60%),
+    radial-gradient(60% 55% at 75% 78%, rgba(96,165,250,0.85), transparent 60%),
+    radial-gradient(55% 50% at 22% 80%, rgba(110,231,183,0.70), transparent 60%),
+    linear-gradient(125deg, #3a1d6e 0%, #5b2a86 28%, #7b3a8d 52%, #3f5fc4 78%, #2a6a8e 100%);
+  background-size: 220% 220%;
+  animation: meshShift 22s ease-in-out infinite alternate;
+  filter: saturate(112%);
+  will-change: background-position;
+}
+
+@keyframes meshShift {
+  0%   { background-position: 0% 0%; }
+  50%  { background-position: 60% 40%; }
+  100% { background-position: 100% 80%; }
+}
+
+.bg-orbs {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.85;
+  will-change: transform;
+  mix-blend-mode: screen;
+}
+.orb.o1 { width: 46vmax; height: 46vmax; left: -8vmax;  top: -6vmax;
+  background: radial-gradient(circle at 30% 30%, rgba(167,139,250,0.95), rgba(167,139,250,0) 65%);
+  animation: drift1 26s ease-in-out infinite; }
+.orb.o2 { width: 40vmax; height: 40vmax; right: -6vmax; top: 4vmax;
+  background: radial-gradient(circle at 60% 40%, rgba(249,168,212,0.9), rgba(249,168,212,0) 65%);
+  animation: drift2 30s ease-in-out infinite; }
+.orb.o3 { width: 42vmax; height: 42vmax; right: 4vmax;  bottom: -10vmax;
+  background: radial-gradient(circle at 50% 50%, rgba(96,165,250,0.9), rgba(96,165,250,0) 65%);
+  animation: drift3 28s ease-in-out infinite; }
+.orb.o4 { width: 38vmax; height: 38vmax; left: 6vmax;   bottom: -6vmax;
+  background: radial-gradient(circle at 50% 50%, rgba(110,231,183,0.8), rgba(110,231,183,0) 65%);
+  animation: drift4 34s ease-in-out infinite; }
+
+@keyframes drift1 { 0%,100%{ transform: translate(0,0) scale(1); } 50%{ transform: translate(8vmax, 6vmax) scale(1.12); } }
+@keyframes drift2 { 0%,100%{ transform: translate(0,0) scale(1); } 50%{ transform: translate(-7vmax, 8vmax) scale(1.08); } }
+@keyframes drift3 { 0%,100%{ transform: translate(0,0) scale(1); } 50%{ transform: translate(-9vmax, -6vmax) scale(1.15); } }
+@keyframes drift4 { 0%,100%{ transform: translate(0,0) scale(1); } 50%{ transform: translate(7vmax, -7vmax) scale(1.06); } }
+
+/* Stardust layer */
+.stardust {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.star {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0.85) 40%, rgba(255,255,255,0) 70%);
+  opacity: 0;
+  animation: twinkle var(--dur, 4s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.6); }
+  50%      { opacity: 0.95; transform: scale(1); }
+}
+
+/* ---------------- Top bar ---------------- */
+
+.topbar {
+  position: sticky;
+  top: 14px;
+  z-index: 50;
+  margin: 14px clamp(12px, 3vw, 40px) 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px;
+  border-radius: var(--radius);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.brand-orb {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 30%, #fff 0%, var(--pink) 30%, var(--violet) 65%, var(--sky) 100%);
+  box-shadow: 0 0 18px rgba(249,168,212,0.7), inset 0 0 10px rgba(255,255,255,0.6);
+  flex-shrink: 0;
+  animation: brandPulse 5s ease-in-out infinite;
+}
+@keyframes brandPulse {
+  0%,100% { box-shadow: 0 0 18px rgba(249,168,212,0.7), inset 0 0 10px rgba(255,255,255,0.6); }
+  50%     { box-shadow: 0 0 30px rgba(167,139,250,0.85), inset 0 0 12px rgba(255,255,255,0.8); }
+}
+.brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.18rem;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+.brand-sub {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.topbar-spacer { flex: 1 1 auto; }
+
+.search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 180px;
+  flex: 1 1 220px;
+  max-width: 320px;
+}
+.search i[data-lucide] {
+  position: absolute;
+  left: 12px;
+  width: 16px; height: 16px;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+.search input {
+  width: 100%;
+  padding: 10px 14px 10px 34px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border-soft);
+  background: rgba(255,255,255,0.32);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+}
+.search input::placeholder { color: var(--ink-faint); }
+.search input:focus {
+  border-color: rgba(255,255,255,0.75);
+  background: rgba(255,255,255,0.42);
+  box-shadow: 0 0 0 4px rgba(255,255,255,0.18);
+}
+
+/* mood filter pills */
+.mood-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pill {
+  border: 1px solid var(--glass-border-soft);
+  background: rgba(255,255,255,0.18);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 7px 12px;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: transform 0.18s, background 0.25s, box-shadow 0.25s, border-color 0.25s;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.pill:hover { transform: translateY(-1px); background: rgba(255,255,255,0.3); }
+.pill .emo { font-size: 0.95rem; line-height: 1; }
+.pill.active {
+  background: linear-gradient(135deg, rgba(167,139,250,0.85), rgba(249,168,212,0.85));
+  border-color: rgba(255,255,255,0.7);
+  box-shadow: 0 6px 18px rgba(167,139,250,0.45), inset 0 1px 0 rgba(255,255,255,0.6);
+  color: #fff;
+}
+
+.btn {
+  border: 1px solid var(--glass-border);
+  background: rgba(255,255,255,0.22);
+  color: var(--ink);
+  border-radius: var(--radius-pill);
+  padding: 9px 16px;
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.18s, background 0.25s, box-shadow 0.25s;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.34); }
+.btn i[data-lucide] { width: 16px; height: 16px; }
+
+.btn-glow {
+  background: linear-gradient(135deg, rgba(167,139,250,0.95), rgba(249,168,212,0.95));
+  border-color: rgba(255,255,255,0.7);
+  color: #2a1656;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(167,139,250,0.5), inset 0 1px 0 rgba(255,255,255,0.65);
+}
+.btn-glow:hover { box-shadow: 0 12px 30px rgba(249,168,212,0.6), inset 0 1px 0 rgba(255,255,255,0.75); }
+
+.btn-ghost { background: transparent; border-color: var(--glass-border-soft); }
+.btn-danger {
+  background: linear-gradient(135deg, rgba(244,114,182,0.85), rgba(248,113,113,0.85));
+  border-color: rgba(255,255,255,0.6);
+  color: #2a0f23;
+  font-weight: 600;
+}
+.btn-icon {
+  padding: 9px;
+  border-radius: 50%;
+  width: 38px; height: 38px;
+  justify-content: center;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 7px 10px;
+  border-radius: var(--radius-pill);
+  transition: color 0.2s, background 0.2s;
+}
+.back-link:hover { color: var(--ink); background: rgba(255,255,255,0.2); }
+.back-link i[data-lucide] { width: 15px; height: 15px; }
+
+/* export menu */
+.menu-wrap { position: relative; }
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 200px;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  transform: translateY(-8px) scale(0.96);
+  transform-origin: top right;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 60;
+}
+.menu.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.86rem;
+  cursor: pointer;
+  border-radius: 10px;
+  text-align: left;
+}
+.menu-item:hover { background: rgba(255,255,255,0.28); }
+.menu-item i[data-lucide] { width: 16px; height: 16px; color: var(--ink-soft); }
+.menu-sep { height: 1px; background: rgba(255,255,255,0.25); margin: 5px 4px; }
+
+/* ---------------- Card space ---------------- */
+
+.cardspace {
+  position: relative;
+  margin: 28px clamp(12px, 3vw, 40px) 80px;
+  min-height: 60vh;
+  transition: height 0.4s ease;
+}
+
+.card {
+  position: absolute;
+  width: 300px;
+  padding: 18px 20px 16px;
+  border-radius: var(--radius);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-soft);
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  will-change: transform;
+  transition: box-shadow 0.3s, filter 0.3s;
+  transform-origin: center center;
+}
+.card:hover {
+  box-shadow: var(--shadow-lift);
+  filter: saturate(108%);
+}
+.card.dragging { cursor: grabbing; z-index: 999 !important; transition: none; box-shadow: var(--shadow-lift); }
+.card.opening { pointer-events: none; }
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.card-title-wrap { flex: 1 1 auto; min-width: 0; }
+.card-date {
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 3px;
+}
+.card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.12rem;
+  line-height: 1.2;
+  color: var(--ink);
+  word-break: break-word;
+}
+
+/* mood orb */
+.mood-orb {
+  position: relative;
+  width: 42px; height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+  background: rgba(255,255,255,0.4);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
+}
+.mood-orb::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mood-glow, rgba(167,139,250,0.65)) 0%, transparent 70%);
+  z-index: -1;
+  filter: blur(4px);
+}
+
+/* weather chip */
+.weather-chip {
+  position: absolute;
+  top: 16px; right: 18px;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.95rem;
+  background: rgba(255,255,255,0.32);
+  border: 1px solid var(--glass-border-soft);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.card-snippet {
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 6px 0 12px;
+  word-break: break-word;
+}
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255,255,255,0.3);
+  border: 1px solid var(--glass-border-soft);
+  color: var(--ink);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* empty state */
+.empty {
+  position: relative;
+  margin: 12vh auto 0;
+  max-width: 440px;
+  padding: 44px 34px;
+  border-radius: var(--radius);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lift);
+  text-align: center;
+  animation: floatY 6s ease-in-out infinite;
+}
+@keyframes floatY { 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-8px); } }
+.empty-emoji { font-size: 2.6rem; display:block; margin-bottom: 12px; }
+.empty-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.empty-sub { color: var(--ink-soft); font-size: 0.92rem; margin-bottom: 20px; }
+
+/* ---------------- Modals ---------------- */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(20, 10, 45, 0.32);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+}
+.scrim.open { opacity: 1; pointer-events: auto; }
+
+.panel {
+  width: min(680px, 100%);
+  max-height: 86dvh;
+  overflow: auto;
+  padding: 30px clamp(22px, 4vw, 38px);
+  border-radius: var(--radius);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lift);
+  transform: scale(0.9) translateY(16px);
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1.2), opacity 0.3s;
+}
+.scrim.open .panel { transform: scale(1) translateY(0); opacity: 1; }
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.panel-head .mood-orb { width: 52px; height: 52px; font-size: 1.6rem; }
+.panel-title-main {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  line-height: 1.18;
+  color: var(--ink);
+  word-break: break-word;
+}
+.panel-meta {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+.panel-meta .weather-chip { position: static; }
+.panel-meta .chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  background: rgba(255,255,255,0.28); border: 1px solid var(--glass-border-soft);
+}
+.panel-close {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.panel-body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 8px 0 20px;
+}
+.panel-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.panel-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* editor */
+.field { margin-bottom: 16px; }
+.field label {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 7px;
+}
+.field input[type=text], .field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--glass-border-soft);
+  background: rgba(255,255,255,0.4);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.field input[type=text]:focus, .field textarea:focus {
+  border-color: rgba(255,255,255,0.8);
+  background: rgba(255,255,255,0.5);
+  box-shadow: 0 0 0 4px rgba(255,255,255,0.18);
+}
+.field textarea { min-height: 180px; resize: vertical; line-height: 1.6; }
+
+.picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker-opt {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border-soft);
+  background: rgba(255,255,255,0.28);
+  cursor: pointer;
+  font-size: 1.2rem;
+  display: grid;
+  place-items: center;
+  transition: transform 0.16s, background 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+.picker-opt:hover { transform: translateY(-2px); background: rgba(255,255,255,0.45); }
+.picker-opt.sel {
+  border-color: rgba(255,255,255,0.85);
+  background: linear-gradient(135deg, rgba(167,139,250,0.6), rgba(249,168,212,0.6));
+  box-shadow: 0 6px 16px rgba(167,139,250,0.45), inset 0 1px 0 rgba(255,255,255,0.7);
+  transform: scale(1.08);
+}
+
+.editor-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 22px; flex-wrap: wrap; }
+
+/* confirm dialog */
+.confirm-panel { width: min(420px, 100%); text-align: center; }
+.confirm-panel .panel-body { text-align: center; }
+
+/* toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 30px;
+  transform: translate(-50%, 30px);
+  z-index: 200;
+  padding: 12px 22px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lift);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+  display: flex; align-items: center; gap: 8px;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast i[data-lucide] { width: 16px; height: 16px; color: var(--mint); }
+
+/* ---------------- Responsive ---------------- */
+
+/* Tablet: soft grid */
+@media (max-width: 1023px) {
+  .cardspace { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; min-height: auto; }
+  .card {
+    position: relative;
+    width: auto;
+    left: auto !important; top: auto !important;
+    transform: none !important;
+  }
+  .topbar { gap: 10px; }
+  .search { max-width: none; flex-basis: 100%; order: 5; }
+}
+
+/* Mobile: stack */
+@media (max-width: 767px) {
+  .topbar { margin: 10px 10px 0; padding: 10px 12px; }
+  .cardspace { display: flex; flex-direction: column; gap: 16px; margin: 20px 10px 60px; }
+  .card { width: auto; }
+  /* reduce blur for perf */
+  .topbar, .card, .empty, .panel, .toast, .menu {
+    -webkit-backdrop-filter: blur(10px) saturate(160%);
+    backdrop-filter: blur(10px) saturate(160%);
+  }
+  .panel-title-main { font-size: 1.35rem; }
+  .brand-title { font-size: 1.02rem; }
+  .mood-filters { order: 6; flex-basis: 100%; }
+  .back-link span { display: none; }
+}
+
+/* Fallback if backdrop-filter unsupported */
+@supports not ((backdrop-filter: blur(10px)) or (-webkit-backdrop-filter: blur(10px))) {
+  .topbar, .card, .empty, .panel, .toast, .menu, .pill, .btn, .weather-chip, .tag {
+    background: rgba(255, 255, 255, 0.78);
+  }
+  .btn-glow { background: linear-gradient(135deg, #A78BFA, #F9A8D4); color: #2a1656; }
+  .pill.active { background: linear-gradient(135deg, #A78BFA, #F9A8D4); color: #fff; }
+  .picker-opt.sel { background: linear-gradient(135deg, #A78BFA, #F9A8D4); }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .bg-base, .orb, .star, .brand-orb, .empty { animation: none !important; }
+  .card, .panel, .scrim { transition: none !important; }
+  * { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-base" aria-hidden="true"></div>
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+  <div class="orb o4"></div>
+</div>
+<div class="stardust" id="stardust" aria-hidden="true"></div>
+
+<!-- Top bar -->
+<header class="topbar" role="banner">
+  <a class="back-link" href="./index.html" title="返回入口">
+    <i data-lucide="arrow-left"></i><span>返回入口</span>
+  </a>
+  <div class="brand">
+    <div class="brand-orb"></div>
+    <div class="brand-text">
+      <span class="brand-title">梦境日记</span>
+      <span class="brand-sub">Dreamfield</span>
+    </div>
+  </div>
+
+  <div class="topbar-spacer"></div>
+
+  <label class="search">
+    <i data-lucide="search"></i>
+    <input id="searchInput" type="search" placeholder="搜索梦境 · 标题 / 正文 / 标签" autocomplete="off" />
+  </label>
+
+  <div class="mood-filters" id="moodFilters" role="group" aria-label="按心情筛选">
+    <button class="pill active" data-mood="all">全部</button>
+    <button class="pill" data-mood="😊"><span class="emo">😊</span></button>
+    <button class="pill" data-mood="😌"><span class="emo">😌</span></button>
+    <button class="pill" data-mood="😢"><span class="emo">😢</span></button>
+    <button class="pill" data-mood="🔥"><span class="emo">🔥</span></button>
+    <button class="pill" data-mood="✨"><span class="emo">✨</span></button>
+  </div>
+
+  <div class="menu-wrap">
+    <button class="btn btn-icon" id="menuBtn" title="更多" aria-haspopup="true" aria-expanded="false">
+      <i data-lucide="more-horizontal"></i>
+    </button>
+    <div class="menu" id="menu" role="menu">
+      <button class="menu-item" data-act="export-json"><i data-lucide="braces"></i>导出 JSON</button>
+      <button class="menu-item" data-act="export-md"><i data-lucide="file-text"></i>导出 Markdown</button>
+      <button class="menu-item" data-act="import"><i data-lucide="upload"></i>导入 JSON</button>
+      <div class="menu-sep"></div>
+      <button class="menu-item" data-act="clear"><i data-lucide="trash-2"></i>清空全部</button>
+    </div>
+  </div>
+
+  <button class="btn btn-glow" id="newBtn">
+    <i data-lucide="sparkles"></i>新建梦境
+  </button>
+</header>
+
+<!-- Card space -->
+<main class="cardspace" id="cardSpace" role="main"></main>
+
+<!-- Reading panel -->
+<div class="scrim" id="readScrim" role="dialog" aria-modal="true" aria-label="阅读梦境">
+  <article class="panel" id="readPanel">
+    <div class="panel-head">
+      <div class="mood-orb" id="rMood"></div>
+      <div style="min-width:0; flex:1 1 auto;">
+        <h2 class="panel-title-main" id="rTitle"></h2>
+        <div class="panel-meta" id="rMeta"></div>
+      </div>
+      <button class="btn btn-icon btn-ghost panel-close" id="rClose" aria-label="关闭"><i data-lucide="x"></i></button>
+    </div>
+    <div class="panel-body" id="rBody"></div>
+    <div class="panel-tags" id="rTags"></div>
+    <div class="panel-actions">
+      <button class="btn" id="rEdit"><i data-lucide="pencil"></i>编辑</button>
+      <button class="btn btn-danger" id="rDelete"><i data-lucide="trash-2"></i>删除</button>
+    </div>
+  </article>
+</div>
+
+<!-- Editor panel -->
+<div class="scrim" id="editScrim" role="dialog" aria-modal="true" aria-label="编写梦境">
+  <div class="panel" id="editPanel">
+    <div class="panel-head">
+      <div style="min-width:0; flex:1 1 auto;">
+        <h2 class="panel-title-main" id="editHeading">新建梦境</h2>
+      </div>
+      <button class="btn btn-icon btn-ghost panel-close" id="eClose" aria-label="关闭"><i data-lucide="x"></i></button>
+    </div>
+
+    <div class="field">
+      <label for="fTitle">标题</label>
+      <input type="text" id="fTitle" placeholder="给这段梦境起个名字…" maxlength="200" />
+    </div>
+
+    <div class="field">
+      <label>心情</label>
+      <div class="picker" id="moodPicker"></div>
+    </div>
+
+    <div class="field">
+      <label>天气</label>
+      <div class="picker" id="weatherPicker"></div>
+    </div>
+
+    <div class="field">
+      <label for="fTags">标签（逗号分隔）</label>
+      <input type="text" id="fTags" placeholder="清晨, 治愈, 自然" />
+    </div>
+
+    <div class="field">
+      <label for="fContent">梦境正文</label>
+      <textarea id="fContent" placeholder="写下这段梦境…"></textarea>
+    </div>
+
+    <div class="editor-actions">
+      <button class="btn btn-ghost" id="eCancel">取消</button>
+      <button class="btn btn-glow" id="eSave"><i data-lucide="check"></i>保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm dialog -->
+<div class="scrim" id="confirmScrim" role="alertdialog" aria-modal="true" aria-label="确认">
+  <div class="panel confirm-panel" id="confirmPanel">
+    <div class="panel-head" style="justify-content:center;">
+      <div style="text-align:center;">
+        <h2 class="panel-title-main" id="confirmTitle">确认操作</h2>
+      </div>
+    </div>
+    <div class="panel-body" id="confirmBody">确定要继续吗？</div>
+    <div class="panel-actions" style="justify-content:center;">
+      <button class="btn btn-ghost" id="confirmCancel">取消</button>
+      <button class="btn btn-danger" id="confirmOk">确认</button>
+    </div>
+  </div>
+</div>
+
+<!-- hidden file input for import -->
+<input type="file" id="fileInput" accept="application/json,.json" style="display:none" />
+
+<!-- toast -->
+<div class="toast" id="toast"><i data-lucide="sparkles"></i><span id="toastMsg"></span></div>
+
+<script type="module">
+import { DiaryStore } from './shared/diary-store.js';
+import { SEED_ENTRIES } from './shared/seed-data.js';
+
+/* ============================================================
+   State
+   ============================================================ */
+const MOODS = ['😊', '😌', '😢', '🔥', '✨'];
+const WEATHERS = ['☀️', '⛅', '🌧️', '❄️', '🌫️'];
+const MOOD_GLOW = {
+  '😊': 'rgba(251,191,36,0.65)',
+  '😌': 'rgba(110,231,183,0.7)',
+  '😢': 'rgba(96,165,250,0.7)',
+  '🔥': 'rgba(248,113,113,0.7)',
+  '✨': 'rgba(167,139,250,0.7)',
+};
+
+const state = {
+  entries: [],
+  query: '',
+  mood: 'all',
+  editingId: null,
+  pickMood: '😊',
+  pickWeather: '☀️',
+  layout: 'desktop', // desktop | tablet | mobile
+  confirmCb: null,
+};
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+/* ============================================================
+   Utilities
+   ============================================================ */
+function escapeHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatDate(ts) {
+  const d = new Date(ts);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}.${m}.${day}`;
+}
+function formatDateTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+function snippet(text, n = 120) {
+  const s = String(text || '').replace(/\s+/g, ' ').trim();
+  return s.length > n ? s.slice(0, n) + '…' : s;
+}
+
+function toast(msg) {
+  $('#toastMsg').textContent = msg;
+  const t = $('#toast');
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function refreshIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    window.lucide.createIcons();
+  }
+}
+
+function detectLayout() {
+  const w = window.innerWidth;
+  if (w < 768) return 'mobile';
+  if (w < 1024) return 'tablet';
+  return 'desktop';
+}
+
+/* ============================================================
+   Stardust
+   ============================================================ */
+function buildStardust() {
+  if (reducedMotion) return;
+  const layer = $('#stardust');
+  layer.innerHTML = '';
+  const N = 20;
+  for (let i = 0; i < N; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = 2 + Math.random() * 4;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.top = (Math.random() * 100) + 'vh';
+    s.style.setProperty('--dur', (3 + Math.random() * 5).toFixed(2) + 's');
+    s.style.setProperty('--delay', (Math.random() * 5).toFixed(2) + 's');
+    layer.appendChild(s);
+  }
+}
+
+/* ============================================================
+   Card layout (desktop scatter)
+   ============================================================ */
+function scatterPositions(n, areaW) {
+  const cardW = 300;
+  const cardH = 210;
+  const gapX = 28;
+  const gapY = 26;
+  const cols = Math.max(2, Math.min(4, Math.floor((areaW + gapX) / (cardW + gapX))));
+  const colW = (areaW) / cols;
+  const pos = [];
+  for (let i = 0; i < n; i++) {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const baseX = col * colW + (colW - cardW) / 2;
+    const baseY = row * (cardH + gapY) + 10;
+    // deterministic pseudo-random
+    const seed = (i * 9301 + 49297) % 233280;
+    const r1 = seed / 233280;
+    const r2 = ((seed * 7 + 13) % 233280) / 233280;
+    const r3 = ((seed * 13 + 29) % 233280) / 233280;
+    const r4 = ((seed * 17 + 41) % 233280) / 233280;
+    const jitterX = (r1 - 0.5) * 56;
+    const jitterY = (r2 - 0.5) * 34;
+    const rot = (r3 - 0.5) * 6;
+    const scale = 0.94 + r4 * 0.12;
+    const depth = Math.floor(r2 * 6);
+    pos.push({ x: Math.round(baseX + jitterX), y: Math.round(baseY + jitterY), rot, scale, depth, row });
+  }
+  return pos;
+}
+
+/* ============================================================
+   Render cards
+   ============================================================ */
+function getFiltered() {
+  let list;
+  if (state.query) {
+    list = DiaryStore.search(state.query);
+  } else {
+    list = DiaryStore.getAll();
+  }
+  if (state.mood && state.mood !== 'all') {
+    list = list.filter(e => e.mood === state.mood);
+  }
+  return list;
+}
+
+function render() {
+  const space = $('#cardSpace');
+  const list = getFiltered();
+  state.entries = list;
+
+  space.innerHTML = '';
+
+  if (list.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    const hasFilter = state.query || (state.mood && state.mood !== 'all');
+    empty.innerHTML = hasFilter
+      ? `<span class="empty-emoji">🌙</span>
+         <div class="empty-title">没有匹配的梦境</div>
+         <div class="empty-sub">试试别的关键词或心情吧。</div>
+         <button class="btn btn-glow" id="clearFilterBtn"><i data-lucide="filter-x"></i>清除筛选</button>`
+      : `<span class="empty-emoji">✨</span>
+         <div class="empty-title">这里还没有梦境</div>
+         <div class="empty-sub">记录第一段吧，让光点亮这片梦野。</div>
+         <button class="btn btn-glow" id="firstNewBtn"><i data-lucide="sparkles"></i>记录第一段</button>`;
+    space.appendChild(empty);
+    refreshIcons();
+    const cb = $('#clearFilterBtn');
+    if (cb) cb.addEventListener('click', () => {
+      state.query = ''; state.mood = 'all';
+      $('#searchInput').value = '';
+      syncMoodPills();
+      render();
+    });
+    const fb = $('#firstNewBtn');
+    if (fb) fb.addEventListener('click', () => openEditor(null));
+    space.style.height = 'auto';
+    return;
+  }
+
+  state.layout = detectLayout();
+
+  if (state.layout === 'desktop') {
+    const areaW = space.clientWidth;
+    const positions = scatterPositions(list.length, areaW);
+    let maxBottom = 0;
+    list.forEach((entry, i) => {
+      const p = positions[i];
+      const card = buildCard(entry, p);
+      space.appendChild(card);
+      const bottom = p.y + 240;
+      if (bottom > maxBottom) maxBottom = bottom;
+    });
+    space.style.height = (maxBottom + 40) + 'px';
+  } else {
+    // tablet / mobile: CSS grid/flex handles it
+    list.forEach((entry) => {
+      const card = buildCard(entry, null);
+      space.appendChild(card);
+    });
+    space.style.height = 'auto';
+  }
+
+  refreshIcons();
+}
+
+function buildCard(entry, pos) {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.dataset.id = entry.id;
+  card.setAttribute('role', 'button');
+  card.setAttribute('tabindex', '0');
+  card.setAttribute('aria-label', `打开梦境：${entry.title}`);
+
+  if (pos && state.layout === 'desktop') {
+    card.style.left = pos.x + 'px';
+    card.style.top = pos.y + 'px';
+    card.style.transform = `rotate(${pos.rot}deg) scale(${pos.scale})`;
+    card.style.zIndex = String(10 + pos.depth);
+    card.dataset.baseRot = pos.rot;
+    card.dataset.baseScale = pos.scale;
+    card.dataset.depth = pos.depth;
+    attachDrag(card);
+  } else {
+    card.dataset.baseRot = '0';
+    card.dataset.baseScale = '1';
+  }
+
+  const glow = MOOD_GLOW[entry.mood] || MOOD_GLOW['✨'];
+  card.innerHTML = `
+    <div class="weather-chip" title="天气">${escapeHtml(entry.weather)}</div>
+    <div class="card-head">
+      <div class="mood-orb" style="--mood-glow:${glow};">${escapeHtml(entry.mood)}</div>
+      <div class="card-title-wrap">
+        <div class="card-date">${escapeHtml(formatDate(entry.createdAt))}</div>
+        <div class="card-title">${escapeHtml(entry.title || '无题')}</div>
+      </div>
+    </div>
+    <div class="card-snippet">${escapeHtml(snippet(entry.content, 110))}</div>
+    <div class="card-tags">
+      ${entry.tags.slice(0, 4).map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('')}
+    </div>
+  `;
+
+  // click vs drag handled in attachDrag; for tablet/mobile add click
+  if (state.layout !== 'desktop') {
+    card.addEventListener('click', () => openEntry(entry.id));
+  } else {
+    card.addEventListener('click', (e) => {
+      // drag handler sets a flag if it was a drag
+      if (card._wasDragged) { card._wasDragged = false; return; }
+      openEntry(entry.id);
+    });
+  }
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEntry(entry.id); }
+  });
+
+  // depth parallax attribute
+  card.dataset.parallax = pos ? (0.4 + pos.depth * 0.12) : 0.5;
+
+  return card;
+}
+
+/* ============================================================
+   Drag with spring-back physics
+   ============================================================ */
+function attachDrag(card) {
+  if (reducedMotion) return;
+  let dragging = false;
+  let pid = null;
+  let startX = 0, startY = 0;        // pointer start
+  let curX = 0, curY = 0;            // current translate
+  let vx = 0, vy = 0;                // velocity (px/frame)
+  let lastX = 0, lastY = 0;
+  let lastT = 0;
+  let animating = false;
+  let moved = 0;
+  const baseRot = parseFloat(card.dataset.baseRot || '0');
+  const baseScale = parseFloat(card.dataset.baseScale || '1');
+
+  function applyTransform(extraScale = 1) {
+    card.style.transform =
+      `translate(${curX}px, ${curY}px) rotate(${baseRot}deg) scale(${baseScale * extraScale})`;
+  }
+
+  function onDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (e.target.closest('.weather-chip, .tag, button, a')) return;
+    dragging = true;
+    animating = false;
+    pid = e.pointerId;
+    startX = e.clientX; startY = e.clientY;
+    curX = 0; curY = 0;
+    lastX = 0; lastY = 0;
+    vx = 0; vy = 0;
+    moved = 0;
+    lastT = performance.now();
+    try { card.setPointerCapture(pid); } catch (_) {}
+    card.classList.add('dragging');
+    applyTransform(1.05);
+    e.preventDefault();
+  }
+
+  function onMove(e) {
+    if (!dragging) return;
+    const now = performance.now();
+    const dt = Math.max(1, now - lastT);
+    const nx = e.clientX - startX;
+    const ny = e.clientY - startY;
+    moved = Math.max(moved, Math.hypot(nx, ny));
+    // velocity in px per 16ms frame
+    vx = (nx - lastX) / dt * 16;
+    vy = (ny - lastY) / dt * 16;
+    lastX = nx; lastY = ny; lastT = now;
+    curX = nx; curY = ny;
+    applyTransform(1.05);
+  }
+
+  function onUp(e) {
+    if (!dragging) return;
+    dragging = false;
+    try { card.releasePointerCapture(pid); } catch (_) {}
+    card.classList.remove('dragging');
+
+    // click threshold: if barely moved, treat as click
+    if (moved < 6) {
+      curX = 0; curY = 0;
+      applyTransform(1);
+      return;
+    }
+    card._wasDragged = true;
+    animateBack();
+  }
+
+  function animateBack() {
+    animating = true;
+    const stiffness = 0.10;
+    const damping = 0.80;
+    function step() {
+      if (!animating) return;
+      // spring toward home (0,0) with momentum
+      const ax = (0 - curX) * stiffness;
+      const ay = (0 - curY) * stiffness;
+      vx = (vx + ax) * damping;
+      vy = (vy + ay) * damping;
+      curX += vx;
+      curY += vy;
+      // gentle scale ease back
+      applyTransform(1);
+      if (Math.abs(curX) < 0.4 && Math.abs(curY) < 0.4 && Math.abs(vx) < 0.4 && Math.abs(vy) < 0.4) {
+        curX = 0; curY = 0; vx = 0; vy = 0;
+        applyTransform(1);
+        animating = false;
+        return;
+      }
+      requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  card.addEventListener('pointerdown', onDown);
+  card.addEventListener('pointermove', onMove);
+  card.addEventListener('pointerup', onUp);
+  card.addEventListener('pointercancel', onUp);
+}
+
+/* ============================================================
+   Mouse parallax (orbs + card depth)
+   ============================================================ */
+let parallaxOn = false;
+let parallaxRaf = 0;
+let mx = 0, my = 0;
+function initParallax() {
+  if (reducedMotion) return;
+  if (state.layout === 'mobile') return;
+  parallaxOn = true;
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+}
+function onPointerMove(e) {
+  if (!parallaxOn) return;
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight / 2;
+  mx = (e.clientX - cx) / cx; // -1..1
+  my = (e.clientY - cy) / cy;
+  if (parallaxRaf) return;
+  parallaxRaf = requestAnimationFrame(applyParallax);
+}
+function applyParallax() {
+  parallaxRaf = 0;
+  const orbs = $$('.orb');
+  const factors = [22, 30, 26, 18];
+  orbs.forEach((o, i) => {
+    const f = factors[i] || 20;
+    const reduce = state.layout === 'tablet' ? 0.4 : 1;
+    o.style.transform = `translate(${(-mx * f * reduce).toFixed(2)}px, ${(-my * f * reduce).toFixed(2)}px)`;
+  });
+  // card depth shift (desktop only)
+  if (state.layout === 'desktop') {
+    const cards = $$('.card');
+    cards.forEach(c => {
+      const d = parseFloat(c.dataset.depth || '0');
+      const shift = (d + 1) * 4;
+      // we don't override translate (drag uses it); use a CSS var via margin? avoid.
+      // Instead shift z-index subtly & a small filter brightness for depth feel.
+      c.style.filter = `saturate(${108 + d * 2}%)`;
+    });
+  }
+}
+
+/* ============================================================
+   Open / read entry
+   ============================================================ */
+function openEntry(id) {
+  const entry = DiaryStore.getById(id);
+  if (!entry) { toast('找不到这条梦境'); return; }
+
+  const glow = MOOD_GLOW[entry.mood] || MOOD_GLOW['✨'];
+  $('#rMood').textContent = entry.mood;
+  $('#rMood').style.setProperty('--mood-glow', glow);
+  $('#rTitle').textContent = entry.title || '无题';
+  $('#rBody').textContent = entry.content || '';
+  $('#rMeta').innerHTML = `
+    <span class="chip"><i data-lucide="calendar"></i>${escapeHtml(formatDateTime(entry.createdAt))}</span>
+    <span class="weather-chip">${escapeHtml(entry.weather)}</span>
+    ${entry.updatedAt !== entry.createdAt ? `<span class="chip"><i data-lucide="edit-3"></i>编辑于 ${escapeHtml(formatDateTime(entry.updatedAt))}</span>` : ''}
+  `;
+  $('#rTags').innerHTML = entry.tags.map(t => `<span class="tag">#${escapeHtml(t)}</span>`).join('') || '';
+  $('#readScrim').classList.add('open');
+  $('#readPanel').dataset.id = id;
+  refreshIcons();
+  document.body.style.overflow = 'hidden';
+}
+
+function closeRead() {
+  $('#readScrim').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ============================================================
+   Editor
+   ============================================================ */
+function openEditor(entry) {
+  state.editingId = entry ? entry.id : null;
+  $('#editHeading').textContent = entry ? '编辑梦境' : '新建梦境';
+  $('#fTitle').value = entry ? entry.title : '';
+  $('#fContent').value = entry ? entry.content : '';
+  $('#fTags').value = entry ? entry.tags.join(', ') : '';
+  state.pickMood = entry ? entry.mood : '😊';
+  state.pickWeather = entry ? entry.weather : '☀️';
+  renderPickers();
+  $('#editScrim').classList.add('open');
+  setTimeout(() => $('#fTitle').focus(), 60);
+  document.body.style.overflow = 'hidden';
+}
+function closeEditor() {
+  $('#editScrim').classList.remove('open');
+  document.body.style.overflow = '';
+  state.editingId = null;
+}
+function renderPickers() {
+  const mp = $('#moodPicker');
+  mp.innerHTML = MOODS.map(m =>
+    `<button type="button" class="picker-opt ${m === state.pickMood ? 'sel' : ''}" data-mood="${m}">${m}</button>`
+  ).join('');
+  mp.querySelectorAll('.picker-opt').forEach(b => {
+    b.addEventListener('click', () => { state.pickMood = b.dataset.mood; renderPickers(); });
+  });
+  const wp = $('#weatherPicker');
+  wp.innerHTML = WEATHERS.map(w =>
+    `<button type="button" class="picker-opt ${w === state.pickWeather ? 'sel' : ''}" data-weather="${w}">${w}</button>`
+  ).join('');
+  wp.querySelectorAll('.picker-opt').forEach(b => {
+    b.addEventListener('click', () => { state.pickWeather = b.dataset.weather; renderPickers(); });
+  });
+}
+function saveEntry() {
+  const title = $('#fTitle').value.trim();
+  const content = $('#fContent').value.trim();
+  if (!title && !content) { toast('写点什么再保存吧 ✨'); return; }
+  const tags = $('#fTags').value.split(/[,，]/).map(t => t.trim()).filter(Boolean);
+  const payload = {
+    title: title || '无题',
+    content,
+    mood: state.pickMood,
+    weather: state.pickWeather,
+    tags,
+    design: 'glass',
+  };
+  if (state.editingId) {
+    DiaryStore.update(state.editingId, payload);
+    toast('梦境已更新 ✨');
+  } else {
+    DiaryStore.create(payload);
+    toast('新梦境已记录 ✨');
+  }
+  closeEditor();
+  render();
+}
+
+/* ============================================================
+   Delete / confirm
+   ============================================================ */
+function confirmDialog(title, body, onOk) {
+  $('#confirmTitle').textContent = title;
+  $('#confirmBody').textContent = body;
+  state.confirmCb = onOk;
+  $('#confirmScrim').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeConfirm() {
+  $('#confirmScrim').classList.remove('open');
+  document.body.style.overflow = '';
+  state.confirmCb = null;
+}
+
+function deleteEntry(id) {
+  confirmDialog('删除这段梦境？', '删除后无法恢复，确定继续吗？', () => {
+    DiaryStore.remove(id);
+    toast('梦境已删除');
+    closeRead();
+    render();
+  });
+}
+
+/* ============================================================
+   Export / import / clear
+   ============================================================ */
+function download(filename, text, type = 'text/plain') {
+  const blob = new Blob([text], { type: type + ';charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function exportJSON() {
+  download(`dreamfield-${Date.now()}.json`, DiaryStore.exportJSON(), 'application/json');
+  toast('已导出 JSON');
+}
+function exportMarkdown() {
+  download(`dreamfield-${Date.now()}.md`, DiaryStore.exportMarkdown(), 'text/markdown');
+  toast('已导出 Markdown');
+}
+function importJSON() {
+  $('#fileInput').click();
+}
+function handleFile(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const added = DiaryStore.importJSON(String(reader.result));
+      toast(`已导入 ${added} 条梦境`);
+      render();
+    } catch (err) {
+      toast('导入失败：格式错误');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+function clearAll() {
+  confirmDialog('清空全部梦境？', '这将永久删除所有梦境记录，无法恢复。', () => {
+    DiaryStore.clearAll();
+    toast('已清空全部梦境');
+    render();
+  });
+}
+
+/* ============================================================
+   Mood filter sync
+   ============================================================ */
+function syncMoodPills() {
+  $$('#moodFilters .pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.mood === state.mood);
+  });
+}
+
+/* ============================================================
+   Menu
+   ============================================================ */
+function toggleMenu(open) {
+  const m = $('#menu');
+  const btn = $('#menuBtn');
+  const isOpen = open === undefined ? !m.classList.contains('open') : open;
+  m.classList.toggle('open', isOpen);
+  btn.setAttribute('aria-expanded', String(isOpen));
+}
+
+/* ============================================================
+   Wire up events
+   ============================================================ */
+function bindEvents() {
+  // search
+  let searchT = 0;
+  $('#searchInput').addEventListener('input', (e) => {
+    state.query = e.target.value;
+    clearTimeout(searchT);
+    searchT = setTimeout(render, 160);
+  });
+
+  // mood filters
+  $$('#moodFilters .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      state.mood = p.dataset.mood;
+      syncMoodPills();
+      render();
+    });
+  });
+
+  // new
+  $('#newBtn').addEventListener('click', () => openEditor(null));
+
+  // read modal
+  $('#rClose').addEventListener('click', closeRead);
+  $('#readScrim').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeRead(); });
+  $('#rEdit').addEventListener('click', () => {
+    const id = $('#readPanel').dataset.id;
+    const entry = DiaryStore.getById(id);
+    if (entry) { closeRead(); setTimeout(() => openEditor(entry), 200); }
+  });
+  $('#rDelete').addEventListener('click', () => {
+    const id = $('#readPanel').dataset.id;
+    deleteEntry(id);
+  });
+
+  // editor modal
+  $('#eClose').addEventListener('click', closeEditor);
+  $('#eCancel').addEventListener('click', closeEditor);
+  $('#eSave').addEventListener('click', saveEntry);
+  $('#editScrim').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeEditor(); });
+
+  // confirm dialog
+  $('#confirmCancel').addEventListener('click', closeConfirm);
+  $('#confirmOk').addEventListener('click', () => {
+    const cb = state.confirmCb;
+    closeConfirm();
+    if (cb) cb();
+  });
+  $('#confirmScrim').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeConfirm(); });
+
+  // menu
+  $('#menuBtn').addEventListener('click', (e) => { e.stopPropagation(); toggleMenu(); });
+  document.addEventListener('click', (e) => {
+    if (!$('#menu').contains(e.target) && e.target !== $('#menuBtn')) toggleMenu(false);
+  });
+  $$('#menu .menu-item').forEach(b => {
+    b.addEventListener('click', () => {
+      toggleMenu(false);
+      const act = b.dataset.act;
+      if (act === 'export-json') exportJSON();
+      else if (act === 'export-md') exportMarkdown();
+      else if (act === 'import') importJSON();
+      else if (act === 'clear') clearAll();
+    });
+  });
+
+  // file import
+  $('#fileInput').addEventListener('change', handleFile);
+
+  // keyboard
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if ($('#confirmScrim').classList.contains('open')) { closeConfirm(); return; }
+      if ($('#editScrim').classList.contains('open')) { closeEditor(); return; }
+      if ($('#readScrim').classList.contains('open')) { closeRead(); return; }
+      if ($('#menu').classList.contains('open')) { toggleMenu(false); return; }
+    }
+    // Ctrl/Cmd + N to new
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'n') {
+      e.preventDefault();
+      openEditor(null);
+    }
+  });
+
+  // resize -> re-render to recompute scatter
+  let resizeT = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(() => {
+      const nl = detectLayout();
+      if (nl !== state.layout) render();
+      else if (nl === 'desktop') render();
+    }, 180);
+  });
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+function boot() {
+  DiaryStore.seedIfEmpty(SEED_ENTRIES);
+  DiaryStore.setCurrentDesign('glass');
+  buildStardust();
+  bindEvents();
+  render();
+  initParallax();
+  refreshIcons();
+}
+
+boot();
+</script>
+</body>
+</html>
